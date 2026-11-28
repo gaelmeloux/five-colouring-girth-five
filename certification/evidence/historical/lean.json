@@ -1,0 +1,68 @@
+{
+ "avertissements": 46,
+ "axiomes": {
+  "ReedR000.covered_reach": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.first_exposure_rank": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.label_step": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.mainClaim_holds": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.product": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.reedGirthFiveGoal": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.reedGirthFiveGoal_of_mainClaim": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.residual_le_one": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.stable_pairs": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.tight_component": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "ReedR000.tight_max": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ "env": 0,
+ "erreurs": [],
+ "lean": "4.37.0-rc1 / Mathlib 31ce06e",
+ "ok": true,
+ "s": 9.74,
+ "session": false,
+ "sorries": [],
+ "statut": "PROUVE-noyau"
+}

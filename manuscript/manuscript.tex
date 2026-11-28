@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,url}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{fontspec}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.85]
+\usepackage{tikz}
+\usepackage{fancyvrb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Five-colouring graphs of girth at least five\protect\\and maximum degree at most six}
+\author{Circulated by Gaël Meloux\thanks{Project initiator; not an author of the results.
+See the statement on contributions and use of AI at the end of the paper.
+Contact: \texttt{gaelmeloux@gmail.com}.}}
+\date{Draft of 28 November 2026 \\ Circulated for expert assessment; not for citation}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\small\itshape
+This manuscript is circulated for expert assessment. Its mathematical content, its Lean
+formalization and its text were produced by AI systems. Gaël Meloux initiated the project
+and did not take part in obtaining the results.}}
+\end{center}
+
+\begin{abstract}
+Reed's conjecture predicts that every triangle-free graph of maximum degree six is
+five-colourable, whereas Brooks' theorem only gives six colours. This manuscript proves that
+every finite simple graph of girth at least five and maximum degree at most six admits a proper
+five-colouring, which answers the girth-five case of a question of King. The proof covers as many
+vertices as possible by two disjoint induced bipartite subgraphs and shows that the uncovered
+vertices can be chosen to form an independent set, which then receives the fifth colour. To that
+end, uncovered vertices are exchanged with vertices of induced cycles. The components involved can
+be followed through any sequence of such exchanges, and ranking vertices by the first time they can
+be uncovered leads to a configuration in which the remaining exchanges can be performed
+independently. A matching argument concludes. The theorem has been formally verified in Lean~4
+with Mathlib.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C15, 05C38. \quad
+\textbf{Keywords:} vertex colouring, girth, maximum degree, Reed's conjecture, formal
+verification, Lean.
+
+\section{Introduction}
+Reed conjectured that every graph $G$ satisfies
+$\chi(G)\le\lceil(\Delta(G)+1+\omega(G))/2\rceil$, where $\omega(G)$ is the clique
+number~\cite{reed}. For a triangle-free graph of maximum degree six the conjectured bound is five.
+Brooks' theorem~\cite{brooks} gives only six, and so does the bound of Borodin and
+Kostochka~\cite{bk} for triangle-free graphs at this degree. King asked whether every triangle-free
+graph of maximum degree at most six is five-colourable, and singled out graphs of girth at least
+five as a natural first case~\cite{kingopg,king}. This manuscript settles that case.
+
+\begin{theorem}\label{th}
+Let $G$ be a finite simple graph containing neither a triangle nor a cycle of length four. If
+every vertex has degree at most six, then $G$ admits a proper five-colouring.
+\end{theorem}
+
+Triangles and four-cycles are forbidden as subgraphs, not merely as induced subgraphs. The graph
+need not be connected or regular. No earlier proof of this case was found in the literature search
+described in the supplementary file \texttt{LITERATURE.md}; see also the comparison below. Two related questions remain open. The first is King's
+question for triangle-free graphs that may contain four-cycles. The second is Reed's bound for
+triangle-free graphs of maximum degree five, which is four. Theorem~\ref{th} does not address it.
+
+\paragraph{Earlier work.}
+Kostochka~\cite{kost} obtained colouring bounds for graphs whose girth is large in terms of the
+maximum degree. His hypotheses are far from satisfied at girth five and maximum degree six.
+Kim~\cite{kim} proved an asymptotic bound for graphs of girth at least five as the maximum degree
+tends to infinity. That bound gives no numerical conclusion at maximum degree six. For small orders,
+Goedgebeur~\cite{goed} showed that every triangle-free six-chromatic graph has at least 32 vertices.
+Abrishami and Erfanian~\cite{ae} proved Reed's bound for graphs of girth at least five on at most 30
+vertices, and for maximal triangle-free graphs of maximum degree less than seven. Completing a
+triangle-free graph to a maximal one can increase its maximum degree.
+
+\paragraph{Outline of the proof.}
+The proof considers pairs $(A,B)$ of disjoint vertex sets, each inducing a bipartite graph, that
+cover as many vertices as possible. Such a pair uses four colours, and the aim is to make the set
+of uncovered vertices (\emph{holes}) independent, so that a fifth colour suffices.
+Section~\ref{sec:rot} shows that a hole with exactly two neighbours in one part closes an induced
+cycle, and that it can be exchanged with any vertex of that cycle (a \emph{rotation}).
+Section~\ref{sec:track} uses the absence of four-cycles to follow each component of the initial
+parts through arbitrary sequences of rotations. It then ranks vertices by the first time they can
+become holes. Section~\ref{sec:max} considers a configuration maximizing the total rank of the
+holes. There, the degree bound forces each hole to have at most one neighbour among the holes, and
+the possible rotations can be chosen independently of one another. A matching argument then
+selects an independent set of holes. The first step is related to the optimal-partition lemma of
+Mozhan, as presented by Kostochka, Rabern and Stiebitz~\cite[Lemma~2.1]{krs}. The difference is
+that several vertices are uncovered simultaneously here.
+
+\section{Optimal states and rotations}\label{sec:rot}
+Throughout, $G$ is a graph satisfying the hypotheses of Theorem~\ref{th}. For $S\subseteq V(G)$
+write $G[S]$ for the induced subgraph, $e(S)=|E(G[S])|$, and $d_S(v)=|N(v)\cap S|$.
+
+\begin{definition}
+A \emph{state} is an ordered pair $(A,B)$ of disjoint subsets of $V(G)$ such that $G[A]$ and
+$G[B]$ are bipartite. Its \emph{parts} are $A$ and $B$, and its \emph{holes} are the vertices of
+$U=V(G)\setminus(A\cup B)$. A state is \emph{optimal} if it maximizes $|A|+|B|$ and, among the
+states with this maximum, minimizes $e(A)+e(B)$. Write $M$ for the maximum of $|A|+|B|$. For a hole
+$h$ and a part $S$, say that $S$ is \emph{tight at $h$} if $d_S(h)=2$.
+\end{definition}
+
+Optimal states exist because $G$ is finite. The number $M$ is the largest order of an induced
+four-colourable subgraph. Indeed, four colour classes can be grouped into two pairs, and two
+bipartite parts can be coloured with disjoint pairs of colours.
+
+Let $(A,B)$ be an optimal state, $h$ a hole and $S$ a part. Adding $h$ to $S$ would create a state
+of total order $M+1$, so $G[S\cup\{h\}]$ is not bipartite. Hence, in every proper two-colouring of
+$G[S]$, both colours occur among the neighbours of $h$. In particular $d_S(h)\ge2$.
+
+\begin{lemma}[Rotation]\label{rot}
+Let $(A,B)$ be an optimal state, $S$ one of its parts and $h$ a hole such that $S$ is tight at $h$.
+Let $C$ be the component of $G[S\cup\{h\}]$ containing $h$. Then:
+\begin{enumerate}
+\item $C$ is an induced cycle of length at least five.
+\item $C-h$ is a path and a component of $G[S]$. It is the only component of $G[S]$ containing
+neighbours of $h$.
+\item For every $w\in V(C)$, replacing $S$ by $S'=(S\cup\{h\})\setminus\{w\}$ yields an optimal
+state. In it, $C-w$ is a component of $G[S']$, every other component of $G[S]$ is still a component
+of $G[S']$, and $S'$ is tight at the hole $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $D=S\cup\{h\}$. Call $w\in D$ \emph{removable} if $G[D\setminus\{w\}]$ is bipartite. The
+vertex $h$ is removable. Let $w$ be removable. Replacing $S$ by $D\setminus\{w\}$ gives a state of
+total order $M$, whose edge count differs from that of $(A,B)$ by
+$e(D\setminus\{w\})-e(S)=2-d_D(w)$. Minimality of $e(A)+e(B)$ gives $d_D(w)\le2$. Since $G[D]$ is
+not bipartite, both colours of every two-colouring of $G[D\setminus\{w\}]$ occur among the
+neighbours of $w$, so $d_D(w)\ge2$. Thus $d_D(w)=2$, and the new state is optimal.
+
+Let $y$ and $y'$ be the two neighbours of $w$ in $D$. They receive opposite colours in a
+two-colouring of $G[D\setminus\{w\}]$. Delete $y$ instead and give $w$ the colour of $y$. The only
+neighbour of $w$ in $D\setminus\{y\}$ is $y'$, which has the other colour. This gives a
+two-colouring of $G[D\setminus\{y\}]$, so $y$ is removable. Starting from $h$ and using that $C$
+is connected, every vertex of $C$ is removable and has exactly two neighbours in $D$, hence in $C$.
+A finite connected graph in which every vertex has degree two is a cycle. Being a component of an
+induced subgraph, $C$ is induced, and since $G$ has no triangle or four-cycle its length is at
+least five. This proves~(1) and the optimality claim in~(3).
+
+The graph $C-h$ is a path, hence connected, and it contains both neighbours of $h$ in $S$. Every
+component of $G[S]$ adjacent to $h$ lies in $C$, so $C-h$ is exactly one component of $G[S]$,
+which proves~(2). In $G[S']$, the vertex set of $C$ is replaced by that of the path $C-w$, and the
+other components of $G[D]$ are untouched, which proves the rest of~(3). Finally, $w$ has exactly
+two neighbours in $S'$, namely its two neighbours on $C$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,
+  cov/.style={circle,fill=black,inner sep=1.8pt},
+  hole/.style={circle,draw=black,fill=white,inner sep=1.8pt}]
+\foreach \dx in {0,6}{
+  \begin{scope}[xshift=\dx cm]
+  \foreach \i in {0,...,6}{\coordinate (p\i) at ({90+\i*360/7}:1.5);}
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6,6/0}{\draw (p\i)--(p\j);}
+  \end{scope}}
+\begin{scope}
+  \foreach \i in {0,...,6}{\coordinate (q\i) at ({90+\i*360/7}:1.5);}
+  \draw[line width=2.2pt,black!35] (q1)--(q2)--(q3)--(q4)--(q5)--(q6);
+  \node[hole,label=above:$h$] at (q0) {};
+  \foreach \i in {1,...,6}{\node[cov] at (q\i) {};}
+  \node[label=below:$w$] at (q4) {};
+  \node at (0,-2.4) {before: $C-h\subseteq S$};
+\end{scope}
+\draw[->,thick] (2.3,0)--(3.7,0);
+\begin{scope}[xshift=6cm]
+  \foreach \i in {0,...,6}{\coordinate (r\i) at ({90+\i*360/7}:1.5);}
+  \draw[line width=2.2pt,black!35] (r5)--(r6)--(r0)--(r1)--(r2)--(r3);
+  \node[cov,label=above:$h$] at (r0) {};
+  \foreach \i in {1,2,3,5,6}{\node[cov] at (r\i) {};}
+  \node[hole,label=below:$w$] at (r4) {};
+  \node at (0,-2.4) {after: $C-w\subseteq S'$};
+\end{scope}
+\end{tikzpicture}
+\caption{A rotation. Filled vertices belong to the part $S$, open vertices are holes, and the
+shaded path is the component of the part. The hole $h$ closes the induced cycle $C$. After the
+rotation, $w$ is a hole and the part is again tight at it.}
+\label{fig:rot}
+\end{figure}
+
+\begin{definition}
+In the situation of Lemma~\ref{rot}, the passage from $S$ to $S'$ with $w\ne h$ is a
+\emph{rotation} (Figure~\ref{fig:rot}). The rotation \emph{uses} the component $C-h$ of $G[S]$,
+and the hole $h$ \emph{closes} it.
+\end{definition}
+
+The inverse of a rotation is a rotation, because the new part is tight at $w$ and the cycle
+closed by $w$ is $C$ again. Rotations preserve optimality.
+
+\section{Following components through rotations}\label{sec:track}
+Fix an optimal state $s_0=(A_0,B_0)$, called \emph{initial}. A state is \emph{reachable} if it can
+be obtained from $s_0$ by a finite sequence of rotations. All reachable states are optimal.
+Components are identified by their vertex sets. An \emph{initial component} is a component of
+$G[A_0]$ or of $G[B_0]$. Its \emph{side} is $A$ or $B$ accordingly. The following lemma depends on
+the absence of four-cycles, through the fact that two distinct vertices of $G$ have at most one
+common neighbour.
+
+\begin{lemma}[Tracking]\label{track}
+Let $P$ be an initial component, say of side $A$, and consider any finite sequence of rotations
+starting at $s_0$.
+\begin{enumerate}
+\item As long as no rotation uses a component with vertex set $P$, the set $P$ is a component of the
+current part $A$, and all its vertices are covered.
+\item If some rotation in some sequence uses $P$, then $G[P]$ is a path with at least four vertices,
+and there is a unique vertex $a_P\notin P$, depending only on $P$, adjacent to both endpoints of
+this path. The set $P\cup\{a_P\}$ induces a cycle, denoted $C_P$, and the first rotation using $P$
+is closed by $a_P$.
+\item After the first rotation using $P$, the component of $A$ replacing $P$ has the form
+$V(C_P)\setminus\{z\}$ for some vertex $z$. Any later rotation using it is closed by $z$ and
+replaces it by $V(C_P)\setminus\{z'\}$ for some $z'\in V(C_P)$.
+\end{enumerate}
+Consequently, at every reachable state, each component of each part is either an initial component
+of that side never used so far, or of the form $V(C_P)\setminus\{z\}$ for an initial component $P$
+of that side.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{rot}(3), a rotation in part $A$ changes only the component it uses, and a rotation in
+part $B$ does not change $A$. This gives~(1). Suppose a rotation closed by $h$ uses $P$. By
+Lemma~\ref{rot}, $P\cup\{h\}$ induces a cycle of length at least five and $G[P]$ is the path
+obtained by deleting $h$. Its endpoints are determined by $P$, and $h$ is adjacent to both of them.
+Two distinct vertices with two common neighbours would lie on a four-cycle, so $h$ is the unique
+common neighbour of the endpoints. Calling it $a_P$ proves~(2). After a rotation using $P$ and
+uncovering $w$, the new component is $V(C_P)\setminus\{w\}$. A path of the form
+$V(C_P)\setminus\{z\}$ has as endpoints the two neighbours of $z$ on $C_P$, whose unique common
+neighbour is $z$. Hence any rotation using this component is closed by $z$, its cycle is $C_P$, and
+it produces $V(C_P)\setminus\{z'\}$ for the uncovered vertex $z'$. This proves~(3), and the final
+statement follows by induction on the length of the sequence.
+\end{proof}
+
+\paragraph{Ranks.}
+For a vertex $v$ that is a hole in some reachable state, let $\rho(v)$ be the least number of
+rotations needed to reach, from $s_0$, a state in which $v$ is a hole. Initial holes have rank
+zero. For an initial component $P$ used in some sequence, let $\tau(P)$ be the least length of a
+sequence from $s_0$ whose last rotation is the first one using $P$. Then
+\begin{equation}\label{ranks}
+ \rho(a_P)<\tau(P),\qquad \rho(x)=\tau(P)\quad\text{for every }x\in P.
+\end{equation}
+Indeed, take a shortest sequence whose last rotation is the first use of $P$. Before that last
+rotation, $a_P$ is a hole by Lemma~\ref{track}(2), so $\rho(a_P)\le\tau(P)-1$. The last rotation
+may uncover any prescribed $x\in P$ by Lemma~\ref{rot}(3), so $\rho(x)\le\tau(P)$. Conversely, in
+any sequence, vertices of $P$ stay covered until the first use of $P$ by Lemma~\ref{track}(1), so
+$\rho(x)\ge\tau(P)$.
+
+\section{Independent choices at a maximum}\label{sec:max}
+For a reachable state $s$ with hole set $U(s)$ put $\Phi(s)=\sum_{h\in U(s)}\rho(h)$. A reachable
+state is \emph{maximal} if it maximizes $\Phi$ among all reachable states. A maximal state exists
+because there are finitely many states. All ranks are measured from the same initial state $s_0$.
+
+\begin{lemma}[Maximal states]\label{max}
+Let $t$ be a maximal state.
+\begin{enumerate}
+\item If a part $S$ of $t$ is tight at a hole $h$, then $h$ belongs to an initial component $P$ of
+the same side as $S$, and the component of $S$ that $h$ closes is $V(C_P)\setminus\{h\}$. In
+particular, $h$ is the only hole in $P$.
+\item In that case, the rotation from $h$ to any other vertex of $P$ yields a maximal state.
+\item Every hole of $t$ has at most one tight part and at most one neighbour among the holes. A hole
+at which neither part is tight has no neighbour among the holes.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By the final statement of Lemma~\ref{track}, the component closed by $h$ is either an unused
+initial component $P$, closed by $a_P$, or a set $V(C_P)\setminus\{z\}$, closed by $z$. In both
+cases $h\in V(C_P)=P\cup\{a_P\}$. Suppose $h=a_P$. Then the component closed by $h$ has vertex set
+$P$, and rotating from $h$ to any $x\in P$ changes $\Phi$ by $\rho(x)-\rho(a_P)=\tau(P)-\rho(a_P)>0$
+by~\eqref{ranks}, which contradicts maximality. Hence $h\in P$, the component is
+$V(C_P)\setminus\{h\}$, and every other vertex of $P$ lies in $S$.
+
+(2) Rotating from $h$ to $x\in P$ changes $\Phi$ by $\rho(x)-\rho(h)=0$ by~\eqref{ranks}.
+
+(3) If both parts were tight at $h$, then by~(1) $h$ would belong to both $A_0$ and $B_0$, which are
+disjoint. Each part contains at least two neighbours of $h$, and a part that is not tight contains
+at least three. Hence the parts contain at least $2+3$ neighbours of $h$, or at least $3+3$ if
+neither part is tight. Since $h$ has degree at most six, at most one neighbour, respectively none,
+is a hole.
+\end{proof}
+
+Fix a maximal state $t$. Let $Z$ be the set of holes of $t$ at which some part is tight, and put
+$D_0=U(t)\setminus Z$. For $z\in Z$ let $P_z$ be the initial component containing $z$ given by
+Lemma~\ref{max}(1). Each $P_z$ is a path with at least four vertices, namely $C_{P_z}$ minus the
+vertex $a_{P_z}$. The sets $P_z$ are pairwise disjoint. If two of them come from different sides,
+they lie in the disjoint sets $A_0$ and $B_0$. If two of them coincide, they contain two holes,
+which contradicts the last assertion of Lemma~\ref{max}(1).
+
+\begin{lemma}[Independent choices]\label{prod}
+For every choice of vertices $x_z\in P_z$ $(z\in Z)$ there is a maximal state with hole set
+\[
+ D_0\ \cup\ \{x_z:z\in Z\},
+\]
+in which, for each $z\in Z$, the part of $z$'s side is tight at $x_z$, and no part is tight at any
+vertex of $D_0$.
+\end{lemma}
+
+\begin{proof}
+First consider a single rotation at a maximal state, from a hole $h$ to another vertex $x$ of the
+initial component $P$ given by Lemma~\ref{max}(1), in the part $S$ that is tight at $h$. Call $S'$
+the new part. The new state is maximal by Lemma~\ref{max}(2), and $S'$ is tight at $x$ by
+Lemma~\ref{rot}(3). Every other hole $f$ remains a hole, and its degree into the other part does
+not change. Moreover, $S$ is tight at $f$ if and only if $S'$ is tight at $f$. To see this, suppose $S$ is
+tight at $f$ before the move, or $S'$ is tight at $f$ after it. Then Lemma~\ref{max}(1), applied to
+the corresponding maximal state, puts $f$ in an initial component $Q$ of the same side as $S$. Then
+$Q\ne P$, since $f\ne h$ was already a hole before the move and $h$ was the only hole in $P$.
+Distinct components of the initial part are non-adjacent, so $f$ is adjacent to neither $h$ nor $x$.
+Therefore $d_{S'}(f)=d_S(f)$, as asserted. Thus every other hole keeps exactly the same
+tight parts.
+
+Now process the vertices of $Z$ one at a time, in any order. When $z$ is processed, it is still a
+hole whose part is tight, by the previous paragraph. By Lemma~\ref{max}(1) its initial component is
+still $P_z$. If $x_z\ne z$, rotate from $z$ to $x_z$. Each rotation changes only one hole, inside
+$P_z$, and the sets $P_z$ are disjoint. Hence earlier choices remain holes with the same tight
+parts, and the vertices of $D_0$ remain holes at which no part is tight.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th}]
+For each $z\in Z$ choose a neighbour $q_z$ of $z$ on the path $P_z$. This is possible since $P_z$
+has at least two vertices. The pairs $\{z,q_z\}$ are pairwise disjoint because the paths $P_z$ are.
+
+A vertex $v$ of one pair cannot have neighbours $u$ and $u'$ in two other pairs. Otherwise,
+Lemma~\ref{prod} gives a maximal state in which $v$, $u$ and $u'$ are all holes, and $v$ would have
+two neighbours among the holes, contradicting Lemma~\ref{max}(3). Nor can $v$ be adjacent to both
+vertices of another pair, since these are adjacent and $G$ is triangle-free. Hence every vertex of
+a pair has at most one neighbour in the other pairs, and the edges between different pairs form a
+matching.
+
+Let $H$ be the subgraph induced by the union of the pairs. Its edges are the pair edges, which form
+a perfect matching of $H$, and the edges between pairs, which form another matching. Every vertex
+of $H$ has degree at most two, and along every path or cycle of $H$ the two kinds of edges
+alternate. Hence every component of $H$ is a path or an even cycle, and $H$ is bipartite. In a
+two-colouring of $H$, each pair edge has one endpoint of each colour. Let $I$ be one colour class.
+It is independent and contains exactly one vertex of every pair.
+
+Apply Lemma~\ref{prod} with $x_z$ the vertex of $I$ in the pair $\{z,q_z\}$. The resulting maximal
+state has hole set $D_0\cup I$. No part is tight at any vertex of $D_0$, so by Lemma~\ref{max}(3)
+these vertices have no neighbour among the holes. Since $I$ is independent, the whole hole set is
+independent. This includes the case $Z=\emptyset$. Colour each of the two bipartite parts with two
+colours of its own, and give the holes a fifth colour.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+Theorem~\ref{th} is proved in Lean~4 as \texttt{ReedR000.reedGirthFiveGoal}, whose type is the
+proposition \texttt{ReedResearch.ReedGirthFiveGoal} reproduced in Appendix~\ref{app:lean}. That
+statement quantifies over every finite vertex type with decidable equality and every simple graph
+on it. \texttt{NoFourCycle} forbids four-cycles as subgraphs. \texttt{deg} counts all neighbours,
+and \texttt{ColorableOn G univ 5} asks for a map to $\{0,\dots,4\}$ separating the ends of every
+edge.
+
+The development is a single file of 1,919 lines with SHA-256
+\texttt{2bedcade\allowbreak34dbc4c4\allowbreak107beb88\allowbreak6e7405d5\allowbreak71f0d2c5\allowbreak f2917dad\allowbreak d31d8f62\allowbreak 000dc5ec}.
+It compiles with Lean~4.37.0-rc1 and Mathlib commit \texttt{31ce06e}. It contains no
+\texttt{sorry} and no new axiom, and depends only on the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The compiled proof was rechecked by Lean's
+\texttt{leanchecker} and by the independent kernel Nanoda. The formal proof follows the strategy
+above. A lemma-by-lemma correspondence is given in the supplementary file
+\texttt{CORRESPONDENCE.md}. The formal check certifies the statement of Theorem~\ref{th}. It does
+not certify the exposition above or any claim of priority.
+
+\paragraph{Code availability.}
+The Lean source, the frozen statement, the checker reports and a replay script
+(\texttt{scripts/verify.py}) are provided in the supplementary archive accompanying this
+manuscript.
+
+\paragraph{Contributions and use of AI.}
+Gaël Meloux initiated the project, chose the research question and set the scope of this
+manuscript. Gaël Meloux also ran software tools as instructed, including compiling Lean files.
+Gaël Meloux did not contribute to the mathematical ideas, the proofs, the formal development or the
+writing, and has not independently verified the proof. The proof was found in exchanges between
+OpenAI's ChatGPT and an OpenAI Codex agent, named ``Astra'' in the project records. Anthropic's
+Claude carried out an adversarial audit of the argument and wrote the Lean formalization described
+in Section~\ref{sec:lean}. OpenAI Codex wrote a first version of this exposition, compared it with
+the formal development, searched the literature, assembled the supplementary archive and replayed
+the proof checkers. Claude revised the exposition. AI systems cannot be authors and cannot take
+responsibility for this work. Confidence in Theorem~\ref{th} rests on the kernel-checked Lean proof
+and on the assessment of the experts to whom this manuscript is sent.
+
+\paragraph{Competing interests and funding.}
+None declared.
+
+\appendix
+\section{Formal statement}\label{app:lean}
+The following definitions and target statement are reproduced verbatim from the Lean source.
+They were fixed before the proof was written.
+
+\begin{Verbatim}[fontsize=\small,frame=single]
+namespace ReedResearch
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+def NoTriangle (G : SimpleGraph V) : Prop :=
+  ∀ a b c : V,
+    G.Adj a b → G.Adj b c → ¬ G.Adj a c
+
+def NoFourCycle (G : SimpleGraph V) : Prop :=
+  ∀ a b c d : V,
+    a ≠ c → b ≠ d →
+    G.Adj a b → G.Adj b c →
+    G.Adj c d → ¬ G.Adj d a
+
+noncomputable def neighborsIn
+    (G : SimpleGraph V) (S : Finset V) (v : V) :
+    Finset V := by
+  classical
+  exact S.filter (fun w => G.Adj v w)
+
+noncomputable def deg
+    (G : SimpleGraph V) (v : V) : ℕ :=
+  (neighborsIn G Finset.univ v).card
+
+def ColorableOn
+    (G : SimpleGraph V) (S : Finset V)
+    (k : ℕ) : Prop :=
+  ∃ c : V → Fin k,
+    ∀ x ∈ S, ∀ y ∈ S,
+      G.Adj x y → c x ≠ c y
+
+def ReedGirthFiveGoal : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    NoTriangle G → NoFourCycle G → (∀ v : V, deg G v ≤ 6) →
+      ColorableOn G Finset.univ 5
+
+end ReedResearch
+\end{Verbatim}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

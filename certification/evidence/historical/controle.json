@@ -1,0 +1,46 @@
+{
+ "source": "lean/R142.lean",
+ "sha256": "2bedcade34dbc4c4107beb886e7405d571f0d2c5f2917dadd31d8f62000dc5ec",
+ "lean": "4.37.0-rc1",
+ "mathlib": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
+ "fidelite": {
+  "def NoTriangle": true,
+  "def NoFourCycle": true,
+  "noncomputable def neighborsIn": true,
+  "noncomputable def deg": true,
+  "def ColorableOn": true,
+  "def ReedGirthFiveGoal (registre §8.1)": true
+ },
+ "jetons_interdits": {
+  "sorry": 0,
+  "admit": 0,
+  "axiom": 0,
+  "native_decide": 0
+ },
+ "compilation": {
+  "code": 0,
+  "erreurs": []
+ },
+ "axiomes": [
+  "propext",
+  "Classical.choice",
+  "Quot.sound"
+ ],
+ "enonce_imprime": "def ReedResearch.ReedGirthFiveGoal : Prop :=\n∀ (V : Type) [inst : Fintype V] [DecidableEq V] (G : SimpleGraph V),\n  ReedResearch.NoTriangle G →\n    ReedResearch.NoFourCycle G → (∀ (v : V), ReedResearch.deg G v ≤ 6) → ReedResearch.ColorableOn G Finset.univ 5",
+ "leanchecker": {
+  "code": 0,
+  "sortie": ""
+ },
+ "leanexport": {
+  "code": 0,
+  "octets": 42661685,
+  "version": ""
+ },
+ "nanoda": {
+  "code": 0,
+  "version": "Error: failed to open configuration file: Os { code: 2, kind: NotFound, message:",
+  "sortie": "theorem ReedR000.reedGirthFiveGoal : ReedResearch.ReedGirthFiveGoal := _\n\naxiom propext {a b : Prop} : Iff a b → Eq a b\n\naxiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} :\n  r a b → Eq (Quot.mk r a) (Quot.mk r b)\n\naxiom Classical.choice.{u} {α : Sort u} : Nonempty α → α\n\nChecked 9644 declarations with no errors"
+ },
+ "statut": "OK",
+ "s": 16.3
+}
