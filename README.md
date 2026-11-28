@@ -34,7 +34,7 @@ axioms `propext`, `Classical.choice` and `Quot.sound`.
 | Lean default, Lean paranoid, lean4lean, nanoda, con-leche, con-ron | local, without sandbox | all six accept |
 | Negative controls (altered statement, `sorry`, tampered proof term) | local | all rejected |
 | `lake comparator --paranoid`, sandboxed | Comparator Live (external, reported) | all six kernels report success |
-| `lake comparator --paranoid`, sandboxed with bubblewrap | GitHub Actions (`comparator` job) | see the CI run |
+| `lake comparator --paranoid`, sandboxed with bubblewrap | GitHub Actions (`comparator` job) | not run: the workflow is stored inactive in `ci/` (see CERTIFICATION.md §8) |
 
 [`certification/CERTIFICATION.md`](certification/CERTIFICATION.md) ([PDF](certification/CERTIFICATION.pdf))
 states the exact scope and limitations. It separates the results reproduced here from those
@@ -53,6 +53,7 @@ reported externally.
 | `reference/` | The original frozen target (`LeanWebDownload.lean`) and the registry extract §8.1 |
 | `certification/` | `CERTIFICATION.md/.tex/.pdf` and `evidence/` (`local/` reproduced here, `external/` reported, `historical/` earlier runs) |
 | `scripts/` | `replay.sh`, `negative-controls.sh`, `comparator.sh`, `check_sources.py`, `crosscheck_external.py`, `CompareLocal.lean` |
+| `ci/github-actions-ci.yml` | GitHub Actions workflow (checksums, replay, sandboxed `lake comparator --paranoid`, PDFs). Stored inactive; copy it to `.github/workflows/` to enable it |
 | `comparator.json` | Comparator configuration (theorem `ReedR000.reedGirthFiveGoal`, the three standard axioms) |
 | `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | Pinned dependencies: Lean v4.37.0-rc1, Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and its eight locked dependencies |
 | `SHA256SUMS` | Checksums of every tracked file except itself |

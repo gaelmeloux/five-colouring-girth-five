@@ -1,0 +1,5 @@
+'ReedR000.reedGirthFiveGoal' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ReedResearch.ReedGirthFiveGoal : Prop :=
+∀ (V : Type) [inst : Fintype V] [DecidableEq V] (G : SimpleGraph V),
+  ReedResearch.NoTriangle G →
+    ReedResearch.NoFourCycle G → (∀ (v : V), ReedResearch.deg G v ≤ 6) → ReedResearch.ColorableOn G Finset.univ 5

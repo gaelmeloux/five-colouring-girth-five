@@ -1,0 +1,31 @@
+PANIC at _private.Lean.Environment.0.Lean.EnvExtension.getStateImpl Lean.Environment:1376:4: invalid environment extension has been accessed
+backtrace:
+0   lean4lean                           0x000000010596dcd0 _ZN4leanL15print_backtraceEb + 60
+1   lean4lean                           0x0000000105965a7c _ZN4leanL15lean_panic_implEPKcmb + 176
+2   lean4lean                           0x0000000105965b2c lean_panic_fn_borrowed + 64
+3   lean4lean                           0x0000000104edf928 l___private_Lean_Environment_0__Lean_EnvExtension_getStateUnsafe___redArg + 2064
+4   lean4lean                           0x00000001058419f4 l_Lean_ppExprWithInfos + 256
+5   lean4lean                           0x0000000104f686c8 l_Lean_MessageData_ofExpr___lam__1 + 252
+6   lean4lean                           0x0000000105973778 lean_apply_2 + 3060
+7   lean4lean                           0x0000000104f6a964 l_Lean_MessageData_formatAux + 420
+8   lean4lean                           0x0000000104f6b5c0 l_Lean_MessageData_formatAux + 3584
+9   lean4lean                           0x0000000104f6b038 l_Lean_MessageData_formatAux + 2168
+10  lean4lean                           0x0000000104f6b5c0 l_Lean_MessageData_formatAux + 3584
+11  lean4lean                           0x0000000104f6b5ac l_Lean_MessageData_formatAux + 3564
+12  lean4lean                           0x0000000104f6b5ac l_Lean_MessageData_formatAux + 3564
+13  lean4lean                           0x0000000104f6bf50 l_Lean_MessageData_toString + 28
+14  lean4lean                           0x00000001049b06f0 lp_lean4lean_Lean4Lean_Replay_throwKernelException___redArg + 2288
+15  lean4lean                           0x00000001049b29c4 lp_lean4lean_Lean4Lean_Replay_replayConstant___lam__0 + 44
+16  lean4lean                           0x00000001049b476c lp_lean4lean_Lean4Lean_Replay_replayConstant + 2680
+17  lean4lean                           0x00000001049b56f0 lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 464
+18  lean4lean                           0x00000001049b568c lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 364
+19  lean4lean                           0x00000001049b568c lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 364
+20  lean4lean                           0x00000001049b568c lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 364
+21  lean4lean                           0x00000001049b568c lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 364
+22  lean4lean                           0x00000001049b568c lp_lean4lean_Std_DTreeMap_Internal_Impl_forInStep___at___00Lean4Lean_Replay_replayConstants_spec__10 + 364
+23  lean4lean                           0x00000001049b7748 lp_lean4lean_Lean4Lean_Replay_replay + 428
+24  lean4lean                           0x00000001048cd634 _lean_main + 2136
+25  lean4lean                           0x00000001059643bc _ZNSt3__110__function6__funcIZ13lean_run_mainE3$_0NS_9allocatorIS2_EEFvvEEclEv + 40
+26  lean4lean                           0x0000000105963f34 _ZN4lean7lthread3imp5_mainEPv + 56
+27  libsystem_pthread.dylib             0x00000001844bcce4 _pthread_start + 136
+28  libsystem_pthread.dylib             0x00000001844b7cd0 thread_start + 8

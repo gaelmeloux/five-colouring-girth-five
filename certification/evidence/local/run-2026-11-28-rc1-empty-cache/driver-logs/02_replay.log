@@ -1,0 +1,134 @@
+
+== 1. pins
+  mathlib            31ce06eaadf4a200c0e1407c5f10953cf606b8f8 clean
+  plausible          0d8633efc105d6b15b59a8103614ae0291ee8827 clean
+  LeanSearchClient   146200e1ecbf7397e361475b5c0905adc5fe0670 clean
+  importGraph        cf947504529b8e2ee114e852133d13e4ac923e9b clean
+  proofwidgets       197b8bdfd8bbfea6dff6ac04170a710b231c3aaa clean
+  aesop              637fdbb8689a3387a82568b07355231f892144d7 clean
+  Qq                 ad0c9f87cfe7b41b93446472004724a1646a22f4 clean
+  batteries          87486d547af639cb39c01f0d2f8025aa47d7dde1 clean
+  Cli                c830de39b67d5d447d854a4e390fff9bb0a9c897 clean
+lean-toolchain: leanprover/lean4:v4.37.0-rc1
+lean --version: Lean (version 4.37.0-rc1, arm64-apple-darwin24.6.0, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)
+lean githash:   0b77e12952ad39077d80d8bd6b66d601f225c321
+lake --version: Lake version 5.0.0-src+0b77e12 (Lean version 4.37.0-rc1)
+uname:          Darwin 27.2.0 arm64
+
+sha256 of the checker binaries (/Users/gaelmeloux/.elan/toolchains/leanprover--lean4---v4.37.0-rc1/bin):
+c7da4c1b7adf0834e19aff92bf06da80172405a93f54964b4abbe820366a96de  lean
+a623e36bff59ad0b3df78fbce7bb282176e91fd0d6df6de75b8dd4b83caf9d3c  lake
+748692e11022c0d73fc0d206631b47520efae6de8cd883c4f4f3ce86b592cd17  leanexport
+126e8d474af2ce45618018dbdac36cfe1bbd6cb40727a816c48650ad547ccd00  leanchecker
+7e0f8d1ac8cf1f7afc4ba4aac995d3a4ee1dc4d3bc5652ee935c9f5d1672b53a  leanchecker-paranoid
+5d9522abac7f701e7b5324c96b0be5b0091d5d557b558d2a023d950688eccdea  lean4lean
+f3fcbe67999ab41acba0a24d8e979709d7fa8668bedaedcbc05d62a645915778  nanoda_bin
+b45954719eb53f78de8d475f69fda7a26e1fd183e517190302c631f0ff7c91b2  con-leche
+4208f2d49ee6dffabb2d4cc7fd90814ca14b7fda0a35e5c4710f717b511924fa  con-ron
+
+self-reported versions:
+  leanexport: {"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"0b77e12952ad39077d80d8bd6b66d601f225c321","version":"4.37.0-rc1"}}}
+  nanoda_bin: nanoda_bin 0.4.31
+
+== 2. source identities
+1. Solution.lean vs Playground/R000_Playground.lean
+  ok    byte-identical (sha256 62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb)
+2. Playground vs modules vs R142.lean (code only)
+  ok    Playground ends with #check / #print / #print axioms
+  ok    Playground code = concatenated modules (1520 code lines)
+  ok    R142.lean code = Playground code without the three commands
+3. frozen ReedResearch block
+  ok    Solution.lean block = Challenge.lean block
+  ok    Formalization/R000Basic.lean block = Challenge.lean block
+  ok    manuscript/supplementary/R142.lean block = Challenge.lean block
+  ok    LeanWebDownload.lean: the five definitions (VertexCritical5 dropped) = Challenge's
+  ok    registry §8.1 ReedGirthFiveGoal = Challenge definition
+4. Challenge.lean has a single sorry
+  ok    exactly one `sorry` outside comments
+  ok    the sorry is the proof of ReedR000.reedGirthFiveGoal
+5. forbidden tokens outside comments
+  ok    Solution.lean: none
+  ok    manuscript/supplementary/R142.lean: none
+  ok    Formalization/R000Basic.lean: none
+  ok    Formalization/R000Orbit.lean: none
+  ok    Formalization/R000Max.lean: none
+  ok    Formalization/R000Product.lean: none
+  ok    Formalization/R000Final.lean: none
+
+all source checks passed
+
+== 3. lake build
+warning: Formalization/R000Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: Formalization/R000Basic.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (18313 jobs).
+
+== 4. axioms
+--- AxiomsR000
+'ReedR000.reedGirthFiveGoal' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ReedResearch.ReedGirthFiveGoal : Prop :=
+∀ (V : Type) [inst : Fintype V] [DecidableEq V] (G : SimpleGraph V),
+  ReedResearch.NoTriangle G →
+    ReedResearch.NoFourCycle G → (∀ (v : V), ReedResearch.deg G v ≤ 6) → ReedResearch.ColorableOn G Finset.univ 5
+--- AxiomsR142
+'ReedR000.reedGirthFiveGoal' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- AxiomsSolution
+'ReedR000.reedGirthFiveGoal' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== 5. export
+  Challenge.ndjson: 6160157 bytes, 119581 records
+  Solution.ndjson: 42687668 bytes, 808447 records
+
+== 6. compare_statements + check_axioms (Lake.Check.compareAt / checkAxioms)
+challenge constants: 1948
+solution constants:  9651
+compare_statements: success
+check_axioms: success
+axioms used by the exported closure: [propext, Classical.choice, Quot.sound]
+
+== 7. kernels (command lines of Lake.CLI.Check.bundledKernels / runBuiltinKernel)
+  Lean paranoid  exit 0  
+  lean4lean      exit 0  checked 8856 declarations 
+  nanoda         exit 0  
+  con-leche      exit 0  con-leche: accepted 8859 declarations (--verified) con-leche: 2 declarations hoisted ahead of the pinned Nat o
+  con-ron        exit 0  con-ron: accepted 8859 declarations (--verified) con-ron: 2 declarations hoisted ahead of the pinned Nat opera
+  Lean default   exit 0  
+  nanoda (verbose): Checked 9651 declarations with no typechecker errors, 1 pretty printer errors: [
+
+== 8. leanchecker over compiled modules (extra)
+  leanchecker R000Basic R000Orbit R000Max R000Product R000Final Solution R142: exit 0
+
+== summary
+date_utc: 2026-11-28T16:21:51Z
+repository_commit: 455e28d70a5a4cb2ebe1c940c3b9b202b51de5c9
+repository_dirty: 0 files
+
+sha256 of inputs:
+bb9e687c2da2cb2329f2b2422e44d404e8ca164b125f2c8734d4c48370e2e62a  Challenge.lean
+62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb  Solution.lean
+62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb  Playground/R000_Playground.lean
+1ab05be4d50ba4c1e0857dc053587dc7c96a203e1eb810cab9aa66b72400555e  Formalization/R000Basic.lean
+1cf8280051b4c40c37f5c691ca9ed118442cfefd1c5e2219bb3dbeed7e1952bd  Formalization/R000Final.lean
+175e7fd548501ae010e0f45f704b3268d5e79b7cfd02bcfadf74ff02cefca38f  Formalization/R000Max.lean
+15af0131fc52f418b0665a34a9161bbcc14cd74de54db81cdaccd7c4b0f197b1  Formalization/R000Orbit.lean
+429e503eb134a937b2be7943b5ffd86c0ee8b9416916c0a99cc692ecbfbfb5e3  Formalization/R000Product.lean
+2bedcade34dbc4c4107beb886e7405d571f0d2c5f2917dadd31d8f62000dc5ec  manuscript/supplementary/R142.lean
+33abe171956b240f0e439b0bc97c43172c568185943a000f168406e034411b38  comparator.json
+3368a260d6dbe7541da580cfe2e5b14b1d59bed309c223ca2b17429d3d2f7625  lakefile.toml
+26c610bbfffb6b78ed62959dae3ee28f8038a24e93f9d3d7216a3210604e92bd  lake-manifest.json
+f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7  lean-toolchain
+
+sha256 of exports:
+15b4ace386dcb910023b806e811dac7c929e2d0f1031a17b27b42e444fdb1920  Challenge.ndjson
+7aefa132aef9a07ac15c60f8c85ece744e94bca94e9acc6ef410f11041999bce  Solution.ndjson
+
+kernel Lean paranoid: exit 0
+kernel lean4lean: exit 0
+kernel nanoda: exit 0
+kernel con-leche: exit 0
+kernel con-ron: exit 0
+kernel Lean default: exit 0
+compare_statements: success
+check_axioms: success
+verdict: accepted (all comparator steps reproduced without the bwrap sandbox)
+scripts/replay.sh $F/out  65.21s user 131.80s system 56% cpu 5:46.03 total
+exit 0

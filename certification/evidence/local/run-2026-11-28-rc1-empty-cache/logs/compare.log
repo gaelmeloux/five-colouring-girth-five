@@ -1,0 +1,5 @@
+challenge constants: 1948
+solution constants:  9651
+compare_statements: success
+check_axioms: success
+axioms used by the exported closure: [propext, Classical.choice, Quot.sound]

@@ -166,8 +166,10 @@ Earlier replays of the same proof (Nanoda, leanchecker, target tests) &
 \textbf{Historical.} Earlier runs, archived, not re-executed for this
 record & §7, \texttt{evidence/\allowbreak{}historical/\allowbreak{}} \\
 \texttt{lake comparator -\allowbreak{}-\allowbreak{}paranoid} sandboxed
-by bubblewrap on GitHub Actions & \textbf{Not yet run.} The workflow is
-in the repository and runs once the repository is pushed & §8 \\
+by bubblewrap on GitHub Actions & \textbf{Not run.} The workflow is
+stored inactive in
+\texttt{ci/\allowbreak{}github-\allowbreak{}actions-\allowbreak{}ci.\allowbreak{}yml}
+& §8 \\
 \end{longtable}
 }
 
@@ -396,10 +398,12 @@ b45954719eb53f78de8d475f69fda7a26e1fd183e517190302c631f0ff7c91b2  con-leche
 \section{5. Independently reproduced
 results}\label{independently-reproduced-results}
 
-\textbf{Run.} \texttt{git clone} of this repository at commit
+\textbf{Run A (archived evidence).} \texttt{git clone} of this
+repository at commit
 \texttt{a2464eab\allowbreak{}07c9933e\allowbreak{}a13b9ad0\allowbreak{}53db0677\allowbreak{}8fa5aef1\allowbreak{}}
-into an empty directory. Then \texttt{lake exe cache get} (Lake fetched
-all nine pinned packages, at their pinned revisions, from GitHub; the
+into an empty directory (see §11 for how that commit maps to the
+published history). Then \texttt{lake exe cache get} (Lake fetched all
+nine pinned packages, at their pinned revisions, from GitHub; the
 Mathlib \texttt{.\allowbreak{}olean} archives came from the user-level
 Mathlib cache, see §9), then
 \texttt{scripts/\allowbreak{}replay.\allowbreak{}sh} and
@@ -409,6 +413,20 @@ sources and \texttt{scripts/\allowbreak{}replay.\allowbreak{}sh} at that
 commit are identical to those of the release candidate. The
 negative-control script then had one fix (§5.4). The raw logs are in
 \texttt{evidence/\allowbreak{}local/\allowbreak{}run-\allowbreak{}2026-\allowbreak{}11-\allowbreak{}28-\allowbreak{}fresh-\allowbreak{}clone/\allowbreak{}}.
+
+\textbf{Run B (release-candidate check).}
+\texttt{git clone -\allowbreak{}-\allowbreak{}branch v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}rc1}
+at commit
+\texttt{455e28d7\allowbreak{}0a5a4cb2\allowbreak{}ebe1c940\allowbreak{}c3b9b202\allowbreak{}b51de5c9\allowbreak{}},
+with \texttt{MATHLIB\_\allowbreak{}CACHE\_\allowbreak{}DIR} set to an
+empty directory. All 9,133 Mathlib cache files were downloaded (3 min 49
+s). All 109 entries of \texttt{SHA256SUMS} verified, and
+\texttt{replay.\allowbreak{}sh},
+\texttt{negative-\allowbreak{}controls.\allowbreak{}sh} and
+\texttt{crosscheck\_\allowbreak{}external.\allowbreak{}py} all succeeded
+with the same results as run A. Completed 2026-11-28 16:21 UTC. Both
+exports were byte-identical to those of run A. Its logs are in
+\texttt{evidence/\allowbreak{}local/\allowbreak{}run-\allowbreak{}2026-\allowbreak{}11-\allowbreak{}28-\allowbreak{}rc1-\allowbreak{}empty-\allowbreak{}cache/\allowbreak{}}.
 
 \subsection{5.1 Comparator\textquotesingle s steps,
 reproduced}\label{comparators-steps-reproduced}
@@ -688,8 +706,8 @@ package\textquotesingle s own \texttt{SHA256SUMS} are in
 
 \section{8. Continuous integration}\label{continuous-integration}
 
-\texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml}
-has four jobs on \texttt{ubuntu-\allowbreak{}24.\allowbreak{}04}:
+\texttt{ci/\allowbreak{}github-\allowbreak{}actions-\allowbreak{}ci.\allowbreak{}yml}
+defines four jobs on \texttt{ubuntu-\allowbreak{}24.\allowbreak{}04}:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -712,10 +730,17 @@ has four jobs on \texttt{ubuntu-\allowbreak{}24.\allowbreak{}04}:
   Tectonic 0.17.0.
 \end{enumerate}
 
-\textbf{No CI result exists at the time of writing.} The repository has
-not been pushed. When it is, the \texttt{comparator} job will be the
-first sandboxed run of comparator under our control. Until then, the
-only sandboxed comparator result is the external report of §6.
+\textbf{No CI result exists.} GitHub refuses a push that adds a file
+under \texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}}
+unless the pushing token has the \texttt{workflow} scope. The repository
+was therefore published with the workflow moved to
+\texttt{ci/\allowbreak{}github-\allowbreak{}actions-\allowbreak{}ci.\allowbreak{}yml},
+where GitHub does not run it. To enable it, copy it to
+\texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml}
+and push with a token that has that scope
+(\texttt{gh auth refresh -\allowbreak{}h github.\allowbreak{}com -\allowbreak{}s workflow}).
+Until then, the only sandboxed comparator result is the external report
+of §6.
 
 \section{9. Scope and limitations}\label{scope-and-limitations}
 
@@ -743,17 +768,16 @@ only sandboxed comparator result is the external report of §6.
   bubblewrap sandbox protects against a malicious solution build and
   does not change the verdict on these inputs. We read the solution
   source in full before running it, and it is the
-  project\textquotesingle s own proof. The only sandboxed runs are the
-  external one (§6) and the pending CI job (§8).
+  project\textquotesingle s own proof. The only sandboxed run is the
+  external one (§6). The CI job of §8 has not run.
 \item
   \textbf{One machine, warm Mathlib cache.} §5 ran on one Apple-silicon
   Mac. \texttt{lake exe cache get} reused Mathlib archives already
   present in
   \texttt{\textasciitilde{}/\allowbreak{}.\allowbreak{}cache/\allowbreak{}mathlib}.
   Mathlib addresses those archives by hash, but they were not freshly
-  downloaded. Linux has not been tested locally. The release-candidate
-  check (\texttt{MATHLIB\_\allowbreak{}CACHE\_\allowbreak{}DIR} pointed
-  at an empty directory) is recorded in the release notes, not here.
+  downloaded. Linux has not been tested locally. Run B (§5) repeated the
+  check with an empty Mathlib cache, downloading every archive.
 \item
   \textbf{Independence of the kernels.} The six kernels share the
   exporter, its export and the toolchain that produced the
@@ -816,12 +840,30 @@ Lean &
 (v4.37.0-rc1) \\
 Mathlib &
 \texttt{31ce06ea\allowbreak{}adf4a200\allowbreak{}c0e1407c\allowbreak{}5f10953c\allowbreak{}f606b8f8\allowbreak{}} \\
-This repository, evidence run &
-\texttt{a2464eab\allowbreak{}07c9933e\allowbreak{}a13b9ad0\allowbreak{}53db0677\allowbreak{}8fa5aef1\allowbreak{}} \\
+This repository, run A &
+\texttt{a2464eab\allowbreak{}07c9933e\allowbreak{}a13b9ad0\allowbreak{}53db0677\allowbreak{}8fa5aef1\allowbreak{}},
+published as \texttt{608cb65} \\
+This repository, run B &
+\texttt{455e28d7\allowbreak{}0a5a4cb2\allowbreak{}ebe1c940\allowbreak{}c3b9b202\allowbreak{}b51de5c9\allowbreak{}},
+published as \texttt{0a808f4} \\
 This repository, release candidate & tag
 \texttt{v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}rc1} \\
 \end{longtable}
 }
+
+Runs A and B used local commits that contained
+\texttt{.\allowbreak{}github/\allowbreak{}workflows/\allowbreak{}ci.\allowbreak{}yml}.
+Before publication the history was rewritten to move that one file to
+\texttt{ci/\allowbreak{}github-\allowbreak{}actions-\allowbreak{}ci.\allowbreak{}yml}
+(§8). Each published commit has the same tree as its original except for
+that path: \texttt{git diff a2464ea 608cb65} and
+\texttt{git diff 455e28d 0a808f4} show only that rename. The original
+commits are kept in the local branch
+\texttt{backup/\allowbreak{}rc1-\allowbreak{}with-\allowbreak{}workflow}
+and in the git bundle of the release files. The tag
+\texttt{v1.\allowbreak{}0.\allowbreak{}0-\allowbreak{}rc1} points to the
+commit that records this change. That commit also updated this record,
+the README and \texttt{SHA256SUMS}, and added the logs of run B.
 
 \texttt{SHA256SUMS} at the repository root lists every tracked file
 except itself.

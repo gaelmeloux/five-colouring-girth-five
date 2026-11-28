@@ -15,7 +15,7 @@ on `propext`, `Classical.choice` and `Quot.sound`, and six independent kernels a
 | Build, axioms, statement comparison, six kernels, negative controls | **Independently reproduced.** Run for this record from a fresh clone, on the machine described in §4 | §5, `evidence/local/` |
 | `lake comparator --paranoid` with its sandbox, on Comparator Live | **Externally reported.** Text pasted by the user. Not authenticated, but its checkable parts were cross-checked | §6, `evidence/external/` |
 | Earlier replays of the same proof (Nanoda, leanchecker, target tests) | **Historical.** Earlier runs, archived, not re-executed for this record | §7, `evidence/historical/` |
-| `lake comparator --paranoid` sandboxed by bubblewrap on GitHub Actions | **Not yet run.** The workflow is in the repository and runs once the repository is pushed | §8 |
+| `lake comparator --paranoid` sandboxed by bubblewrap on GitHub Actions | **Not run.** The workflow is stored inactive in `ci/github-actions-ci.yml` | §8 |
 
 This record certifies a formal statement. It does not certify the manuscript's prose, any
 claim of priority or novelty, or that the formal statement captures the informal theorem.
@@ -148,13 +148,21 @@ b45954719eb53f78de8d475f69fda7a26e1fd183e517190302c631f0ff7c91b2  con-leche
 
 # 5. Independently reproduced results
 
-**Run.** `git clone` of this repository at commit `a2464eab07c9933ea13b9ad053db06778fa5aef1`
-into an empty directory. Then `lake exe cache get` (Lake fetched all nine pinned packages, at their pinned revisions, from
+**Run A (archived evidence).** `git clone` of this repository at commit
+`a2464eab07c9933ea13b9ad053db06778fa5aef1` into an empty directory (see §11 for how that
+commit maps to the published history). Then `lake exe cache get` (Lake fetched all nine pinned packages, at their pinned revisions, from
 GitHub; the Mathlib `.olean` archives came from the user-level Mathlib cache, see §9), then
 `scripts/replay.sh` and `scripts/negative-controls.sh`. Completed 2026-11-28 16:05 UTC. The
 replay took 5 min 32 s. The Lean sources and `scripts/replay.sh` at that commit are identical to
 those of the release candidate. The negative-control script then had one fix (§5.4). The raw
 logs are in `evidence/local/run-2026-11-28-fresh-clone/`.
+
+**Run B (release-candidate check).** `git clone --branch v1.0.0-rc1` at commit
+`455e28d70a5a4cb2ebe1c940c3b9b202b51de5c9`, with `MATHLIB_CACHE_DIR` set to an empty directory.
+All 9,133 Mathlib cache files were downloaded (3 min 49 s). All 109 entries of `SHA256SUMS`
+verified, and `replay.sh`, `negative-controls.sh` and `crosscheck_external.py` all succeeded
+with the same results as run A. Completed 2026-11-28 16:21 UTC. Both exports were
+byte-identical to those of run A. Its logs are in `evidence/local/run-2026-11-28-rc1-empty-cache/`.
 
 ## 5.1 Comparator's steps, reproduced
 
@@ -260,7 +268,7 @@ The package's own `SHA256SUMS` are in `R141-manuscript-package.SHA256SUMS`.
 
 # 8. Continuous integration
 
-`.github/workflows/ci.yml` has four jobs on `ubuntu-24.04`:
+`ci/github-actions-ci.yml` defines four jobs on `ubuntu-24.04`:
 
 1. `checksums`: runs `sha256sum -c SHA256SUMS` and `check_sources.py`.
 2. `replay`: runs `lake exe cache get`, then `replay.sh` and `negative-controls.sh`.
@@ -269,9 +277,12 @@ The package's own `SHA256SUMS` are in `R141-manuscript-package.SHA256SUMS`.
    has been built.
 4. `manuscript`: builds the manuscript and this record with Tectonic 0.17.0.
 
-**No CI result exists at the time of writing.** The repository has not been pushed. When it
-is, the `comparator` job will be the first sandboxed run of comparator under our control.
-Until then, the only sandboxed comparator result is the external report of §6.
+**No CI result exists.** GitHub refuses a push that adds a file under `.github/workflows/`
+unless the pushing token has the `workflow` scope. The repository was therefore published
+with the workflow moved to `ci/github-actions-ci.yml`, where GitHub does not run it. To
+enable it, copy it to `.github/workflows/ci.yml` and push with a token that has that scope
+(`gh auth refresh -h github.com -s workflow`). Until then, the only sandboxed comparator
+result is the external report of §6.
 
 # 9. Scope and limitations
 
@@ -287,13 +298,12 @@ Until then, the only sandboxed comparator result is the external report of §6.
 3. **No sandbox locally.** The local run in §5 executed Lake's comparison code and the kernels
    directly. The bubblewrap sandbox protects against a malicious solution build and does not
    change the verdict on these inputs. We read the solution source in full before running it,
-   and it is the project's own proof. The only sandboxed runs are the external one (§6) and the
-   pending CI job (§8).
+   and it is the project's own proof. The only sandboxed run is the external one (§6). The
+   CI job of §8 has not run.
 4. **One machine, warm Mathlib cache.** §5 ran on one Apple-silicon Mac. `lake exe cache get`
    reused Mathlib archives already present in `~/.cache/mathlib`. Mathlib addresses those
    archives by hash, but they were not freshly downloaded. Linux has not been tested locally.
-   The release-candidate check (`MATHLIB_CACHE_DIR` pointed at an empty directory) is
-   recorded in the release notes, not here.
+   Run B (§5) repeated the check with an empty Mathlib cache, downloading every archive.
 5. **Independence of the kernels.** The six kernels share the exporter, its export and the
    toolchain that produced the `.olean` files. Leanchecker and leanchecker-paranoid are the same
    C++ kernel in two modes. lean4lean, nanoda, con-leche and con-ron are separate
@@ -328,8 +338,17 @@ To reproduce without any local cache, set `MATHLIB_CACHE_DIR` to an empty direct
 | Reed research repository (frozen target, registry §8.1) | `52b926ca24ffec9eb2cdbf0ac9c337755d5a3d0e` |
 | Lean | `0b77e12952ad39077d80d8bd6b66d601f225c321` (v4.37.0-rc1) |
 | Mathlib | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` |
-| This repository, evidence run | `a2464eab07c9933ea13b9ad053db06778fa5aef1` |
+| This repository, run A | `a2464eab07c9933ea13b9ad053db06778fa5aef1`, published as `608cb65` |
+| This repository, run B | `455e28d70a5a4cb2ebe1c940c3b9b202b51de5c9`, published as `0a808f4` |
 | This repository, release candidate | tag `v1.0.0-rc1` |
+
+Runs A and B used local commits that contained `.github/workflows/ci.yml`. Before publication
+the history was rewritten to move that one file to `ci/github-actions-ci.yml` (§8). Each
+published commit has the same tree as its original except for that path:
+`git diff a2464ea 608cb65` and `git diff 455e28d 0a808f4` show only that rename. The original
+commits are kept in the local branch `backup/rc1-with-workflow` and in the git bundle of the
+release files. The tag `v1.0.0-rc1` points to the commit that records this change. That commit
+also updated this record, the README and `SHA256SUMS`, and added the logs of run B.
 
 `SHA256SUMS` at the repository root lists every tracked file except itself.
 
