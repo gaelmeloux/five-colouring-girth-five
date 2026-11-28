@@ -1,0 +1,32 @@
+date_utc: 2026-11-28T16:05:27Z
+repository_commit: a2464eab07c9933ea13b9ad053db06778fa5aef1
+repository_dirty: 0 files
+
+sha256 of inputs:
+bb9e687c2da2cb2329f2b2422e44d404e8ca164b125f2c8734d4c48370e2e62a  Challenge.lean
+62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb  Solution.lean
+62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb  Playground/R000_Playground.lean
+1ab05be4d50ba4c1e0857dc053587dc7c96a203e1eb810cab9aa66b72400555e  Formalization/R000Basic.lean
+1cf8280051b4c40c37f5c691ca9ed118442cfefd1c5e2219bb3dbeed7e1952bd  Formalization/R000Final.lean
+175e7fd548501ae010e0f45f704b3268d5e79b7cfd02bcfadf74ff02cefca38f  Formalization/R000Max.lean
+15af0131fc52f418b0665a34a9161bbcc14cd74de54db81cdaccd7c4b0f197b1  Formalization/R000Orbit.lean
+429e503eb134a937b2be7943b5ffd86c0ee8b9416916c0a99cc692ecbfbfb5e3  Formalization/R000Product.lean
+2bedcade34dbc4c4107beb886e7405d571f0d2c5f2917dadd31d8f62000dc5ec  manuscript/supplementary/R142.lean
+33abe171956b240f0e439b0bc97c43172c568185943a000f168406e034411b38  comparator.json
+3368a260d6dbe7541da580cfe2e5b14b1d59bed309c223ca2b17429d3d2f7625  lakefile.toml
+26c610bbfffb6b78ed62959dae3ee28f8038a24e93f9d3d7216a3210604e92bd  lake-manifest.json
+f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7  lean-toolchain
+
+sha256 of exports:
+15b4ace386dcb910023b806e811dac7c929e2d0f1031a17b27b42e444fdb1920  Challenge.ndjson
+7aefa132aef9a07ac15c60f8c85ece744e94bca94e9acc6ef410f11041999bce  Solution.ndjson
+
+kernel Lean paranoid: exit 0
+kernel lean4lean: exit 0
+kernel nanoda: exit 0
+kernel con-leche: exit 0
+kernel con-ron: exit 0
+kernel Lean default: exit 0
+compare_statements: success
+check_axioms: success
+verdict: accepted (all comparator steps reproduced without the bwrap sandbox)

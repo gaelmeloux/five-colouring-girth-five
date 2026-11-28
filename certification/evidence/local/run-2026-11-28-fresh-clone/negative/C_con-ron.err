@@ -1,0 +1,2 @@
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: rejected: type mismatch in theorem [at theorem ReedR000.reedGirthFiveGoal, fold position 8852] (--verified) t=0.326s

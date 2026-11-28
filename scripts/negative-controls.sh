@@ -29,8 +29,10 @@ W="$(mktemp -d)"; mkdir -p "$W/src" "$W/build"
 sed 's/deg G v ≤ 6) →/deg G v ≤ 5) →/' Challenge.lean > "$W/src/Challenge.lean"
 diff Challenge.lean "$W/src/Challenge.lean" > "$N/B_challenge.diff" || true
 cat "$N/B_challenge.diff"
-lake env sh -c "LEAN_PATH=\"\$LEAN_PATH:$W/build\" lean -R \"$W/src\" -o \"$W/build/Challenge.olean\" \"$W/src/Challenge.lean\"" > "$N/B_build.log" 2>&1
-lake env sh -c "LEAN_PATH=\"\$LEAN_PATH:$W/build\" LEAN_ABORT_ON_PANIC=1 \"$BIN/leanexport\" Challenge -- ${TARGETS[*]}" > "$W/ChallengeDeg5.ndjson" 2> "$N/B_export.err"
+# $W/build goes first: the project's own Challenge.olean (from replay.sh) must not shadow it.
+lake env sh -c "LEAN_PATH=\"$W/build:\$LEAN_PATH\" lean -R \"$W/src\" -o \"$W/build/Challenge.olean\" \"$W/src/Challenge.lean\"" > "$N/B_build.log" 2>&1
+lake env sh -c "LEAN_PATH=\"$W/build:\$LEAN_PATH\" LEAN_ABORT_ON_PANIC=1 \"$BIN/leanexport\" Challenge -- ${TARGETS[*]}" > "$W/ChallengeDeg5.ndjson" 2> "$N/B_export.err"
+grep -q "Challenge" "$W/ChallengeDeg5.ndjson" || { echo "B: export failed"; ok=0; }
 set +e; cmp_run "$W/ChallengeDeg5.ndjson" "$OUT/Solution.ndjson" > "$N/B_compare.log" 2>&1; rc=$?; set -e
 cat "$N/B_compare.log"; rm -rf "$W"
 { [ $rc -ne 0 ] && grep -q "compare_statements: FAILURE: Const does not match between challenge and target 'ReedResearch.ReedGirthFiveGoal'" "$N/B_compare.log"; } \

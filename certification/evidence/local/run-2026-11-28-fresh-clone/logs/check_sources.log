@@ -1,0 +1,25 @@
+1. Solution.lean vs Playground/R000_Playground.lean
+  ok    byte-identical (sha256 62c44302e7a5272031ab579ea5799bc189e1d729391767981f454d310f0e00eb)
+2. Playground vs modules vs R142.lean (code only)
+  ok    Playground ends with #check / #print / #print axioms
+  ok    Playground code = concatenated modules (1520 code lines)
+  ok    R142.lean code = Playground code without the three commands
+3. frozen ReedResearch block
+  ok    Solution.lean block = Challenge.lean block
+  ok    Formalization/R000Basic.lean block = Challenge.lean block
+  ok    manuscript/supplementary/R142.lean block = Challenge.lean block
+  ok    LeanWebDownload.lean: the five definitions (VertexCritical5 dropped) = Challenge's
+  ok    registry §8.1 ReedGirthFiveGoal = Challenge definition
+4. Challenge.lean has a single sorry
+  ok    exactly one `sorry` outside comments
+  ok    the sorry is the proof of ReedR000.reedGirthFiveGoal
+5. forbidden tokens outside comments
+  ok    Solution.lean: none
+  ok    manuscript/supplementary/R142.lean: none
+  ok    Formalization/R000Basic.lean: none
+  ok    Formalization/R000Orbit.lean: none
+  ok    Formalization/R000Max.lean: none
+  ok    Formalization/R000Product.lean: none
+  ok    Formalization/R000Final.lean: none
+
+all source checks passed

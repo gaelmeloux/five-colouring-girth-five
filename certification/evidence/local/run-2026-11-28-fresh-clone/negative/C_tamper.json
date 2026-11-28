@@ -1,0 +1,22 @@
+{
+ "tampered": "ReedR000.reedGirthFiveGoal",
+ "original_record": {
+  "all": [
+   56900
+  ],
+  "levelParams": [],
+  "name": 56900,
+  "type": 147279,
+  "value": 742319
+ },
+ "new_record": {
+  "all": [
+   56900
+  ],
+  "levelParams": [],
+  "name": 56900,
+  "type": 147279,
+  "value": 147552
+ },
+ "donor": "ReedR000.reedGirthFiveGoal_of_mainClaim"
+}

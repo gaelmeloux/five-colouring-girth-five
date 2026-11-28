@@ -1,0 +1,4 @@
+48c48
+<     NoTriangle G → NoFourCycle G → (∀ v : V, deg G v ≤ 6) →
+---
+>     NoTriangle G → NoFourCycle G → (∀ v : V, deg G v ≤ 5) →

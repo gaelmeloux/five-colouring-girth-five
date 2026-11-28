@@ -1,0 +1,16 @@
+  ok    Solution.lean: 48 external vs 48 local message positions identical
+  ok    Challenge.lean: 1 external vs 1 local message positions identical
+  ok    both contain: ReedR000.reedGirthFiveGoal : ReedResearch.ReedGirthFiveGoal
+  ok    both contain: 'ReedR000.reedGirthFiveGoal' depends on axioms: [propext, Classical.ch
+  ok    both contain: ReedResearch.NoFourCycle G → (∀ (v : V), ReedResearch.deg G v ≤ 6) → R
+  ok    lean4lean: external 8856 vs local 8856 declarations
+  ok    con-ron: external 8859 vs local 8859 declarations
+  ok    con-leche: external 8859 vs local 8859 declarations
+  ok    con-ron: same hoisting note
+  ok    con-leche: same hoisting note
+  ok    external reports success for nanoda
+  ok    external reports success for lean4lean
+  ok    external reports success for con-ron
+  ok    external reports success for con-leche
+  ok    external reports success for Lean paranoid
+  ok    external reports success for Lean default

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: >-
+  If you use this formalization or its certification evidence, please cite it as below.
+  The mathematical content, the Lean formalization and the text were produced by AI systems
+  (see manuscript/manuscript.tex, "Contributions and use of AI"). The person listed below
+  initiated the project and circulates it. They are not an author of the results.
+title: "Five-colouring graphs of girth at least five and maximum degree at most six: Lean formalization and certification package"
+version: 1.0.0-rc1
+date-released: 2026-11-28
+type: software
+authors:
+  - given-names: Gaël
+    family-names: Meloux
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - graph colouring
+  - girth
+  - maximum degree
+  - Reed's conjecture
+  - Lean 4
+  - Mathlib
+  - formal verification
+abstract: >-
+  Lean 4 / Mathlib proof that every finite simple graph with no triangle, no four-cycle and
+  maximum degree at most six is 5-colourable (ReedR000.reedGirthFiveGoal : ReedResearch.ReedGirthFiveGoal),
+  with the Comparator challenge, the replay scripts and the certification evidence.
+preferred-citation:
+  type: unpublished
+  title: "Five-colouring graphs of girth at least five and maximum degree at most six"
+  authors:
+    - given-names: Gaël
+      family-names: Meloux
+  year: 2026
+  notes: "Draft of 28 November 2026, circulated for expert assessment; not for citation."
